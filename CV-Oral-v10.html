@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Oral</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #059669;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        body.rtl { direction: rtl; }
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo { font-size: 1.6rem; font-weight: 800; }
+        .logo span {
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-controls { display: flex; gap: 10px; align-items: center; }
+
+        .config-btn {
+            padding: 8px 14px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+        .config-btn:hover { border-color: var(--primary); }
+        .config-btn.configured { border-color: var(--success); color: var(--success); }
+
+        /* Custom Select avec images */
+        .custom-select { position: relative; min-width: 150px; }
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .custom-select-trigger:hover { border-color: var(--primary); }
+        .custom-select-trigger .flag {
+            width: 24px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .custom-select-trigger::after {
+            content: '';
+            border: 5px solid transparent;
+            border-top-color: var(--text-light);
+            margin-left: auto;
+        }
+        .custom-select.open .custom-select-trigger::after {
+            border-top-color: transparent;
+            border-bottom-color: var(--text-light);
+            margin-top: -5px;
+        }
+        .custom-select-options {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .custom-select.open .custom-select-options { display: block; }
+        .custom-select-group {
+            padding: 8px 12px 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+        }
+        .custom-select-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.15s;
+        }
+        .custom-select-option:hover { background: #eff6ff; }
+        .custom-select-option .flag {
+            width: 24px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.visible { display: flex; }
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            width: 90%;
+            max-width: 450px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-title { font-size: 1.1rem; font-weight: 700; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+        .provider-options { display: flex; gap: 8px; margin-bottom: 15px; }
+        .provider-option {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .provider-option:hover { border-color: var(--primary); }
+        .provider-option.selected { border-color: var(--primary); background: #eff6ff; }
+        .provider-option .name { font-weight: 700; }
+        .provider-option .badge { font-size: 0.65rem; padding: 2px 5px; border-radius: 8px; margin-top: 4px; display: inline-block; }
+        .badge-free { background: #d1fae5; color: #065f46; }
+        .badge-paid { background: #fef3c7; color: #92400e; }
+        .api-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        .api-input:focus { outline: none; border-color: var(--primary); }
+        .api-help { font-size: 0.8rem; color: var(--text-light); margin-bottom: 15px; line-height: 1.4; }
+        .api-help a { color: var(--primary); }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-light); }
+
+        /* Record */
+        .record-section { text-align: center; padding: 15px 0; }
+        .mic-button {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mic-button:hover { transform: scale(1.05); }
+        .mic-button.recording {
+            background: linear-gradient(135deg, var(--danger), #b91c1c);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3); }
+            50% { box-shadow: 0 8px 40px rgba(220, 38, 38, 0.5); }
+        }
+        .mic-status { font-size: 0.9rem; color: var(--text-light); }
+        .mic-status.recording { color: var(--danger); font-weight: 700; }
+        .lang-selector { margin-top: 12px; display: flex; justify-content: center; }
+        .lang-selector .custom-select { min-width: 240px; }
+
+        /* Transcription */
+        .transcription-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 80px;
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .transcription-box.empty {
+            color: var(--text-light);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Options */
+        .options-row { display: flex; gap: 20px; margin-top: 15px; flex-wrap: wrap; }
+        .option-group { flex: 1; min-width: 200px; }
+        .option-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+        .type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .type-chip {
+            padding: 6px 12px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .type-chip:hover { border-color: var(--primary); }
+        .type-chip.selected { border-color: var(--primary); background: var(--primary); color: white; }
+        .style-options { display: flex; gap: 8px; }
+        .style-option {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+        .style-option:hover { border-color: var(--primary); transform: scale(1.05); }
+        .style-option.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.3); }
+        .style-preview { width: 100%; height: 100%; }
+        .preview-moderne { background: linear-gradient(90deg, #3b82f6 35%, #f1f5f9 35%); }
+        .preview-classique { background: white; border-top: 8px solid #1e3a5f; }
+        .preview-creatif { background: linear-gradient(135deg, #f97316, #ec4899); }
+        .preview-minimal { background: #fafafa; position: relative; }
+        .preview-minimal::after { content: ''; position: absolute; top: 10px; left: 10px; width: 20px; height: 4px; background: #333; }
+
+        /* Actions */
+        .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; flex-wrap: wrap; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn-outline { background: white; border: 2px solid var(--border); color: var(--text); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+
+        /* CV Result */
+        .cv-result { display: none; }
+        .cv-result.visible { display: block; }
+        .cv-preview-container {
+            background: #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .cv-preview {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            min-height: 700px;
+        }
+        .cv-actions { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+
+        /* Loading */
+        .loading { display: none; text-align: center; padding: 30px; }
+        .loading.visible { display: block; }
+        .spinner {
+            width: 35px; height: 35px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Messages */
+        .message {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: none;
+            font-size: 0.85rem;
+        }
+        .message.visible { display: block; }
+        .message.error { background: #fef2f2; color: var(--danger); }
+        .message.success { background: #f0fdf4; color: var(--success); }
+        .browser-warning {
+            background: #f59e0b;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 12px;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        footer { text-align: center; padding: 15px; color: var(--text-light); font-size: 0.75rem; }
+
+        /* CV Styles */
+        .cv-moderne { font-family: 'Nunito', sans-serif; display: grid; grid-template-columns: 180px 1fr; min-height: 700px; }
+        .cv-moderne .sidebar { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: white; padding: 20px 15px; }
+        .cv-moderne .sidebar h1 { font-size: 1.2rem; margin-bottom: 3px; line-height: 1.2; }
+        .cv-moderne .sidebar .titre { font-size: 0.75rem; opacity: 0.9; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.3); }
+        .cv-moderne .sidebar h3 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin: 15px 0 8px; opacity: 0.8; }
+        .cv-moderne .sidebar p, .cv-moderne .sidebar li { font-size: 0.75rem; line-height: 1.4; margin-bottom: 4px; }
+        .cv-moderne .sidebar ul { list-style: none; }
+        .cv-moderne .main { padding: 20px; background: #f8fafc; }
+        .cv-moderne .main h2 { font-size: 0.8rem; color: #2563eb; text-transform: uppercase; letter-spacing: 1px; margin: 18px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #2563eb; }
+        .cv-moderne .main h2:first-child { margin-top: 0; }
+        .cv-moderne .experience { margin-bottom: 12px; }
+        .cv-moderne .experience h4 { font-size: 0.85rem; color: #1e293b; margin-bottom: 2px; }
+        .cv-moderne .experience .meta { font-size: 0.7rem; color: #64748b; margin-bottom: 4px; }
+        .cv-moderne .experience p { font-size: 0.75rem; color: #475569; line-height: 1.4; }
+        .cv-moderne .skills-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+        .cv-moderne .skill-tag { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 12px; font-size: 0.7rem; }
+
+        .cv-classique { font-family: 'Georgia', serif; padding: 35px; background: white; }
+        .cv-classique header { text-align: center; border-bottom: 3px double #1e3a5f; padding-bottom: 18px; margin-bottom: 22px; }
+        .cv-classique h1 { font-size: 1.6rem; color: #1e3a5f; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 2px; }
+        .cv-classique .titre { font-size: 0.95rem; color: #64748b; font-style: italic; }
+        .cv-classique .contact { font-size: 0.8rem; color: #475569; margin-top: 8px; }
+        .cv-classique h2 { font-size: 0.9rem; color: #1e3a5f; text-transform: uppercase; letter-spacing: 1px; margin: 22px 0 12px; padding-bottom: 4px; border-bottom: 1px solid #1e3a5f; }
+        .cv-classique .experience { margin-bottom: 15px; }
+        .cv-classique .experience h4 { font-size: 0.9rem; color: #1e293b; }
+        .cv-classique .experience .meta { font-size: 0.75rem; color: #64748b; font-style: italic; margin: 2px 0 6px; }
+        .cv-classique .experience p { font-size: 0.8rem; line-height: 1.5; color: #374151; }
+
+        .cv-creatif { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%); padding: 15px; min-height: 700px; }
+        .cv-creatif .inner { background: white; border-radius: 16px; padding: 25px; min-height: 670px; }
+        .cv-creatif header { text-align: center; margin-bottom: 20px; }
+        .cv-creatif h1 { font-size: 1.8rem; background: linear-gradient(135deg, #f97316, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+        .cv-creatif .titre { font-size: 0.95rem; color: #64748b; }
+        .cv-creatif .contact { display: flex; justify-content: center; gap: 15px; margin-top: 12px; flex-wrap: wrap; }
+        .cv-creatif .contact span { background: #fef3c7; padding: 4px 12px; border-radius: 15px; font-size: 0.75rem; color: #92400e; }
+        .cv-creatif h2 { font-size: 0.9rem; color: #ec4899; margin: 20px 0 12px; display: flex; align-items: center; gap: 8px; }
+        .cv-creatif h2::before { content: ''; width: 25px; height: 3px; background: linear-gradient(90deg, #f97316, #ec4899); border-radius: 2px; }
+        .cv-creatif .experience { background: #fafafa; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 3px solid #f97316; }
+        .cv-creatif .experience h4 { font-size: 0.9rem; color: #1e293b; }
+        .cv-creatif .experience .meta { font-size: 0.75rem; color: #f97316; margin: 2px 0 6px; }
+        .cv-creatif .experience p { font-size: 0.8rem; color: #475569; line-height: 1.4; }
+        .cv-creatif .skills-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cv-creatif .skill-tag { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; padding: 5px 12px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; }
+
+        .cv-minimal { font-family: 'Noto Sans', sans-serif; padding: 40px; background: #fafafa; }
+        .cv-minimal h1 { font-size: 2rem; font-weight: 700; color: #111; margin-bottom: 4px; letter-spacing: -1px; }
+        .cv-minimal .titre { font-size: 0.95rem; color: #666; margin-bottom: 8px; }
+        .cv-minimal .contact { font-size: 0.8rem; color: #888; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+        .cv-minimal h2 { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 3px; color: #999; margin: 28px 0 15px; }
+        .cv-minimal .experience { margin-bottom: 20px; }
+        .cv-minimal .experience h4 { font-size: 0.95rem; color: #111; font-weight: 600; }
+        .cv-minimal .experience .meta { font-size: 0.75rem; color: #888; margin: 2px 0 8px; }
+        .cv-minimal .experience p { font-size: 0.85rem; color: #444; line-height: 1.6; }
+        .cv-minimal .skills-list { columns: 2; font-size: 0.8rem; color: #444; list-style: none; }
+        .cv-minimal .skills-list li { margin-bottom: 4px; }
+
+        @media print {
+            body { padding: 0; background: white; }
+            .container { max-width: none; }
+            .card, header, .cv-actions, .actions, footer, .message, .browser-warning { display: none !important; }
+            .cv-result { display: block !important; }
+            .cv-preview-container { padding: 0; background: none; }
+            .cv-preview { box-shadow: none; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo"><span>CV Oral</span></div>
+            <div class="header-controls">
+                <div class="custom-select" id="uiLangSelect">
+                    <div class="custom-select-trigger" onclick="toggleSelect('uiLangSelect')">
+                        <img class="flag" src="https://flagcdn.com/w40/fr.png" id="uiLangFlag" alt="FR">
+                        <span id="uiLangText">Français</span>
+                    </div>
+                    <div class="custom-select-options">
+                        <div class="custom-select-option" onclick="setUILang('fr','fr','Français')"><img class="flag" src="https://flagcdn.com/w40/fr.png" alt=""> Français</div>
+                        <div class="custom-select-option" onclick="setUILang('ar','dz','العربية')"><img class="flag" src="https://flagcdn.com/w40/dz.png" alt=""> العربية</div>
+                        <div class="custom-select-option" onclick="setUILang('pt','pt','Português')"><img class="flag" src="https://flagcdn.com/w40/pt.png" alt=""> Português</div>
+                        <div class="custom-select-option" onclick="setUILang('tr','tr','Türkçe')"><img class="flag" src="https://flagcdn.com/w40/tr.png" alt=""> Türkçe</div>
+                        <div class="custom-select-option" onclick="setUILang('es','es','Español')"><img class="flag" src="https://flagcdn.com/w40/es.png" alt=""> Español</div>
+                        <div class="custom-select-option" onclick="setUILang('en','gb','English')"><img class="flag" src="https://flagcdn.com/w40/gb.png" alt=""> English</div>
+                        <div class="custom-select-option" onclick="setUILang('zh','cn','中文')"><img class="flag" src="https://flagcdn.com/w40/cn.png" alt=""> 中文</div>
+                    </div>
+                </div>
+                <button class="config-btn" id="configBtn" onclick="openConfig()">Config</button>
+            </div>
+        </header>
+
+        <div class="browser-warning" id="browserWarning" data-i18n="browserWarning">Utilisez Chrome pour la reconnaissance vocale</div>
+        <div class="message error" id="errorMessage"></div>
+        <div class="message success" id="successMessage"></div>
+
+        <div class="card">
+            <div class="card-title" data-i18n="recordTitle">Racontez votre parcours</div>
+            <div class="record-section">
+                <button class="mic-button" id="micButton" onclick="toggleRecording()">&#127908;</button>
+                <p class="mic-status" id="micStatus" data-i18n="micReady">Cliquez pour parler</p>
+                <div class="lang-selector">
+                    <div class="custom-select" id="speechLangSelect">
+                        <div class="custom-select-trigger" onclick="toggleSelect('speechLangSelect')">
+                            <img class="flag" src="https://flagcdn.com/w40/dz.png" id="speechLangFlag" alt="">
+                            <span id="speechLangText">Algérien (الجزائرية)</span>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-group">Maghreb</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ar-DZ','dz','Algérien (الجزائرية)')"><img class="flag" src="https://flagcdn.com/w40/dz.png" alt=""> Algérien (الجزائرية)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ar-MA','ma','Marocain (الدارجة)')"><img class="flag" src="https://flagcdn.com/w40/ma.png" alt=""> Marocain (الدارجة)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ar-TN','tn','Tunisien (تونسي)')"><img class="flag" src="https://flagcdn.com/w40/tn.png" alt=""> Tunisien (تونسي)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ar-SA','sa','Arabe standard')"><img class="flag" src="https://flagcdn.com/w40/sa.png" alt=""> Arabe standard</div>
+                            <div class="custom-select-group">Europe</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('pt-PT','pt','Portugais')"><img class="flag" src="https://flagcdn.com/w40/pt.png" alt=""> Portugais</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('it-IT','it','Italien')"><img class="flag" src="https://flagcdn.com/w40/it.png" alt=""> Italien</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('es-ES','es','Espagnol')"><img class="flag" src="https://flagcdn.com/w40/es.png" alt=""> Espagnol</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('tr-TR','tr','Turc')"><img class="flag" src="https://flagcdn.com/w40/tr.png" alt=""> Turc</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ro-RO','ro','Roumain')"><img class="flag" src="https://flagcdn.com/w40/ro.png" alt=""> Roumain</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('pl-PL','pl','Polonais')"><img class="flag" src="https://flagcdn.com/w40/pl.png" alt=""> Polonais</div>
+                            <div class="custom-select-group">Afrique</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-SN','sn','Wolof / Français')"><img class="flag" src="https://flagcdn.com/w40/sn.png" alt=""> Wolof / Français</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-ML','ml','Bambara / Français')"><img class="flag" src="https://flagcdn.com/w40/ml.png" alt=""> Bambara / Français</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-CI','ci','Côte d\'Ivoire')"><img class="flag" src="https://flagcdn.com/w40/ci.png" alt=""> Côte d'Ivoire</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-CM','cm','Cameroun')"><img class="flag" src="https://flagcdn.com/w40/cm.png" alt=""> Cameroun</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-CD','cd','Congo (Lingala)')"><img class="flag" src="https://flagcdn.com/w40/cd.png" alt=""> Congo (Lingala)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-KM','km','Comores')"><img class="flag" src="https://flagcdn.com/w40/km.png" alt=""> Comores</div>
+                            <div class="custom-select-group">Asie</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fa-AF','af','Dari (دری)')"><img class="flag" src="https://flagcdn.com/w40/af.png" alt=""> Dari (دری)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ps-AF','af','Pashto (پښتو)')"><img class="flag" src="https://flagcdn.com/w40/af.png" alt=""> Pashto (پښتو)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('zh-CN','cn','Chinois (中文)')"><img class="flag" src="https://flagcdn.com/w40/cn.png" alt=""> Chinois (中文)</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('vi-VN','vn','Vietnamien')"><img class="flag" src="https://flagcdn.com/w40/vn.png" alt=""> Vietnamien</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ta-IN','in','Tamoul')"><img class="flag" src="https://flagcdn.com/w40/in.png" alt=""> Tamoul</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('bn-BD','bd','Bengali')"><img class="flag" src="https://flagcdn.com/w40/bd.png" alt=""> Bengali</div>
+                            <div class="custom-select-group">Autres</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('fr-FR','fr','Français')"><img class="flag" src="https://flagcdn.com/w40/fr.png" alt=""> Français</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('en-US','gb','English')"><img class="flag" src="https://flagcdn.com/w40/gb.png" alt=""> English</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('ru-RU','ru','Russe')"><img class="flag" src="https://flagcdn.com/w40/ru.png" alt=""> Russe</div>
+                            <div class="custom-select-option" onclick="setSpeechLang('uk-UA','ua','Ukrainien')"><img class="flag" src="https://flagcdn.com/w40/ua.png" alt=""> Ukrainien</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title" data-i18n="transcription">Transcription</div>
+            <div class="transcription-box empty" id="transcription" data-i18n="transcriptionPlaceholder">La transcription apparaîtra ici...</div>
+            <div class="options-row">
+                <div class="option-group">
+                    <label data-i18n="cvType">Type de CV</label>
+                    <div class="type-chips">
+                        <div class="type-chip selected" data-type="chronologique" onclick="selectType('chronologique')" data-i18n="typeChro">Chronologique</div>
+                        <div class="type-chip" data-type="competences" onclick="selectType('competences')" data-i18n="typeComp">Compétences</div>
+                        <div class="type-chip" data-type="debutant" onclick="selectType('debutant')" data-i18n="typeDeb">Débutant</div>
+                        <div class="type-chip" data-type="reconversion" onclick="selectType('reconversion')" data-i18n="typeReconv">Reconversion</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label data-i18n="cvStyle">Style visuel</label>
+                    <div class="style-options">
+                        <div class="style-option selected" data-style="moderne" onclick="selectStyle('moderne')" title="Moderne"><div class="style-preview preview-moderne"></div></div>
+                        <div class="style-option" data-style="classique" onclick="selectStyle('classique')" title="Classique"><div class="style-preview preview-classique"></div></div>
+                        <div class="style-option" data-style="creatif" onclick="selectStyle('creatif')" title="Créatif"><div class="style-preview preview-creatif"></div></div>
+                        <div class="style-option" data-style="minimal" onclick="selectStyle('minimal')" title="Minimal"><div class="style-preview preview-minimal"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-outline btn-sm" onclick="clearTranscription()">Effacer</button>
+                <button class="btn btn-primary" id="generateBtn" onclick="generateCV()" disabled>
+                    <span data-i18n="generate">Générer le CV</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p data-i18n="generating">Génération...</p>
+        </div>
+
+        <div class="card cv-result" id="cvResult">
+            <div class="card-title" data-i18n="yourCV">Votre CV</div>
+            <div class="cv-preview-container">
+                <div class="cv-preview" id="cvPreview"></div>
+            </div>
+            <div class="cv-actions">
+                <button class="btn btn-primary btn-sm" onclick="downloadPDF()">Télécharger PDF</button>
+                <button class="btn btn-outline btn-sm" onclick="printCV()">Imprimer</button>
+                <button class="btn btn-outline btn-sm" onclick="resetApp()">Nouveau</button>
+            </div>
+        </div>
+
+        <footer>CV Oral — <span data-i18n="footer">Outil d'insertion professionnelle</span></footer>
+    </div>
+
+    <div class="modal-overlay" id="configModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Configuration IA</div>
+                <button class="modal-close" onclick="closeConfig()">×</button>
+            </div>
+            <div class="provider-options">
+                <div class="provider-option" data-provider="groq" onclick="selectProvider('groq')">
+                    <div class="name">Groq</div>
+                    <div class="badge badge-free" data-i18n="free">Gratuit</div>
+                </div>
+                <div class="provider-option" data-provider="gemini" onclick="selectProvider('gemini')">
+                    <div class="name">Gemini</div>
+                    <div class="badge badge-free" data-i18n="free">Gratuit</div>
+                </div>
+                <div class="provider-option" data-provider="claude" onclick="selectProvider('claude')">
+                    <div class="name">Claude</div>
+                    <div class="badge badge-paid" data-i18n="paid">Payant</div>
+                </div>
+            </div>
+            <input type="password" class="api-input" id="apiKey" placeholder="Clé API...">
+            <div class="api-help" id="apiHelp">Sélectionnez un provider</div>
+            <button class="btn btn-primary" style="width:100%;" onclick="saveConfig()"><span data-i18n="save">Sauvegarder</span></button>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            fr: { browserWarning:"Utilisez Chrome pour la reconnaissance vocale", recordTitle:"Racontez votre parcours", micReady:"Cliquez pour parler", micRecording:"Enregistrement...", transcription:"Transcription", transcriptionPlaceholder:"La transcription apparaîtra ici...", cvType:"Type de CV", typeChro:"Chronologique", typeComp:"Compétences", typeDeb:"Débutant", typeReconv:"Reconversion", cvStyle:"Style visuel", generate:"Générer le CV", generating:"Génération...", yourCV:"Votre CV", footer:"Outil d'insertion professionnelle", free:"Gratuit", paid:"Payant", save:"Sauvegarder", configSaved:"Sauvegardé !", cvGenerated:"CV généré !", errorNoProvider:"Configurez l'IA", errorNoText:"Parlez d'abord" },
+            ar: { browserWarning:"استخدم Chrome للتعرف على الصوت", recordTitle:"احكي عن مسيرتك المهنية", micReady:"اضغط للتحدث", micRecording:"جاري التسجيل...", transcription:"النص", transcriptionPlaceholder:"سيظهر النص هنا...", cvType:"نوع السيرة الذاتية", typeChro:"زمني", typeComp:"حسب المهارات", typeDeb:"مبتدئ", typeReconv:"تغيير مهني", cvStyle:"شكل السيرة", generate:"إنشاء السيرة الذاتية", generating:"جاري الإنشاء...", yourCV:"سيرتك الذاتية", footer:"أداة للإدماج المهني", free:"مجاني", paid:"مدفوع", save:"حفظ", configSaved:"تم الحفظ!", cvGenerated:"تم إنشاء السيرة!", errorNoProvider:"اضبط الإعدادات", errorNoText:"تحدث أولاً" },
+            pt: { browserWarning:"Use o Chrome para reconhecimento de voz", recordTitle:"Conte a sua trajetória", micReady:"Clique para falar", micRecording:"A gravar...", transcription:"Transcrição", transcriptionPlaceholder:"A transcrição aparecerá aqui...", cvType:"Tipo de CV", typeChro:"Cronológico", typeComp:"Competências", typeDeb:"Iniciante", typeReconv:"Reconversão", cvStyle:"Estilo visual", generate:"Gerar CV", generating:"A gerar...", yourCV:"O seu CV", footer:"Ferramenta de inserção profissional", free:"Grátis", paid:"Pago", save:"Guardar", configSaved:"Guardado!", cvGenerated:"CV gerado!", errorNoProvider:"Configure a IA", errorNoText:"Fale primeiro" },
+            tr: { browserWarning:"Ses tanıma için Chrome kullanın", recordTitle:"Geçmişinizi anlatın", micReady:"Konuşmak için tıklayın", micRecording:"Kayıt yapılıyor...", transcription:"Transkript", transcriptionPlaceholder:"Transkript burada görünecek...", cvType:"CV Türü", typeChro:"Kronolojik", typeComp:"Beceriler", typeDeb:"Başlangıç", typeReconv:"Kariyer değişikliği", cvStyle:"Görsel stil", generate:"CV Oluştur", generating:"Oluşturuluyor...", yourCV:"CV'niz", footer:"Mesleki entegrasyon aracı", free:"Ücretsiz", paid:"Ücretli", save:"Kaydet", configSaved:"Kaydedildi!", cvGenerated:"CV oluşturuldu!", errorNoProvider:"AI'yı yapılandırın", errorNoText:"Önce konuşun" },
+            es: { browserWarning:"Use Chrome para reconocimiento de voz", recordTitle:"Cuente su trayectoria", micReady:"Clic para hablar", micRecording:"Grabando...", transcription:"Transcripción", transcriptionPlaceholder:"La transcripción aparecerá aquí...", cvType:"Tipo de CV", typeChro:"Cronológico", typeComp:"Competencias", typeDeb:"Principiante", typeReconv:"Reconversión", cvStyle:"Estilo visual", generate:"Generar CV", generating:"Generando...", yourCV:"Su CV", footer:"Herramienta de inserción profesional", free:"Gratis", paid:"Pago", save:"Guardar", configSaved:"¡Guardado!", cvGenerated:"¡CV generado!", errorNoProvider:"Configure la IA", errorNoText:"Hable primero" },
+            en: { browserWarning:"Use Chrome for speech recognition", recordTitle:"Tell your story", micReady:"Click to speak", micRecording:"Recording...", transcription:"Transcription", transcriptionPlaceholder:"Transcription will appear here...", cvType:"CV Type", typeChro:"Chronological", typeComp:"Skills-based", typeDeb:"Entry-level", typeReconv:"Career change", cvStyle:"Visual style", generate:"Generate CV", generating:"Generating...", yourCV:"Your CV", footer:"Professional integration tool", free:"Free", paid:"Paid", save:"Save", configSaved:"Saved!", cvGenerated:"CV generated!", errorNoProvider:"Configure AI", errorNoText:"Speak first" },
+            zh: { browserWarning:"请使用Chrome浏览器进行语音识别", recordTitle:"讲述您的经历", micReady:"点击说话", micRecording:"录音中...", transcription:"转录", transcriptionPlaceholder:"转录内容将显示在这里...", cvType:"简历类型", typeChro:"时间顺序", typeComp:"技能型", typeDeb:"初学者", typeReconv:"转行", cvStyle:"视觉风格", generate:"生成简历", generating:"生成中...", yourCV:"您的简历", footer:"职业融入工具", free:"免费", paid:"付费", save:"保存", configSaved:"已保存!", cvGenerated:"简历已生成!", errorNoProvider:"请配置AI", errorNoText:"请先说话" }
+        };
+
+        let currentLang = 'fr', selectedProvider = null, selectedType = 'chronologique', selectedStyle = 'moderne', selectedSpeechLang = 'ar-DZ', recognition = null, isRecording = false, transcriptionText = '';
+
+        const typePrompts = {
+            chronologique: "STRUCTURE CV CHRONOLOGIQUE : Expériences professionnelles EN PREMIER (de la plus récente à la plus ancienne), chaque expérience avec dates/poste/entreprise/lieu/missions détaillées, formation après, compétences en fin.",
+            competences: "STRUCTURE CV PAR COMPÉTENCES : PROFIL en premier (3-4 lignes), COMPÉTENCES CLÉS regroupées par domaines, RÉALISATIONS MARQUANTES, parcours professionnel RÉSUMÉ, formation en fin.",
+            debutant: "STRUCTURE CV DÉBUTANT : OBJECTIF PROFESSIONNEL clair, FORMATION EN PREMIER détaillée, stages/jobs/bénévolat même courts, compétences + soft skills, CENTRES D'INTÉRÊT développés. Valoriser potentiel et motivation.",
+            reconversion: "STRUCTURE CV RECONVERSION : PROJET PROFESSIONNEL en premier, COMPÉTENCES TRANSFÉRABLES, FORMATIONS RÉCENTES, expériences passées avec accent sur l'utile pour le nouveau métier. Créer des ponts."
+        };
+
+        const providers = {
+            groq: { help: 'Créez une clé sur <a href="https://console.groq.com" target="_blank">console.groq.com</a>' },
+            gemini: { help: 'Créez une clé sur <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a>' },
+            claude: { help: 'Créez une clé sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>' }
+        };
+
+        const langMap = { 'ar-DZ':'ar', 'ar-MA':'ar', 'ar-TN':'ar', 'ar-SA':'ar', 'pt-PT':'pt', 'es-ES':'es', 'tr-TR':'tr', 'it-IT':'fr', 'ro-RO':'fr', 'pl-PL':'fr', 'fr-SN':'fr', 'fr-ML':'fr', 'fr-CI':'fr', 'fr-CM':'fr', 'fr-CD':'fr', 'fr-KM':'fr', 'fa-AF':'fr', 'ps-AF':'fr', 'zh-CN':'zh', 'vi-VN':'fr', 'ta-IN':'en', 'bn-BD':'en', 'fr-FR':'fr', 'en-US':'en', 'ru-RU':'en', 'uk-UA':'fr' };
+
+        window.onload = function() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) document.getElementById('browserWarning').style.display = 'block';
+            const savedLang = localStorage.getItem('cv-oral-ui-lang');
+            if (savedLang && translations[savedLang]) currentLang = savedLang;
+            const savedProvider = localStorage.getItem('cv-oral-provider');
+            if (savedProvider) { selectedProvider = savedProvider; if (localStorage.getItem('cv-oral-key-' + savedProvider)) document.getElementById('configBtn').classList.add('configured'); }
+            applyTranslations();
+            document.addEventListener('click', function(e) { if (!e.target.closest('.custom-select')) document.querySelectorAll('.custom-select').forEach(s => s.classList.remove('open')); });
+        };
+
+        function toggleSelect(id) { const s = document.getElementById(id); document.querySelectorAll('.custom-select').forEach(x => { if(x.id!==id) x.classList.remove('open'); }); s.classList.toggle('open'); }
+        function setUILang(lang, flag, text) { currentLang = lang; localStorage.setItem('cv-oral-ui-lang', lang); document.getElementById('uiLangFlag').src = 'https://flagcdn.com/w40/'+flag+'.png'; document.getElementById('uiLangText').textContent = text; document.getElementById('uiLangSelect').classList.remove('open'); document.body.classList.toggle('rtl', lang === 'ar'); applyTranslations(); }
+        function setSpeechLang(lang, flag, text) { selectedSpeechLang = lang; document.getElementById('speechLangFlag').src = 'https://flagcdn.com/w40/'+flag+'.png'; document.getElementById('speechLangText').textContent = text; document.getElementById('speechLangSelect').classList.remove('open'); const uiLang = langMap[lang]; if (uiLang && uiLang !== currentLang && translations[uiLang]) { const fm = {fr:'fr',ar:'dz',pt:'pt',tr:'tr',es:'es',en:'gb',zh:'cn'}; const nm = {fr:'Français',ar:'العربية',pt:'Português',tr:'Türkçe',es:'Español',en:'English',zh:'中文'}; setUILang(uiLang, fm[uiLang], nm[uiLang]); } if (recognition) recognition.lang = lang.startsWith('fr-') ? 'fr-FR' : lang; }
+        function applyTranslations() { const t = translations[currentLang] || translations.fr; document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; }); }
+        function t(key) { return (translations[currentLang] || translations.fr)[key] || key; }
+        function openConfig() { document.getElementById('configModal').classList.add('visible'); if (selectedProvider) { selectProvider(selectedProvider); const k = localStorage.getItem('cv-oral-key-' + selectedProvider); if (k) document.getElementById('apiKey').value = k; } }
+        function closeConfig() { document.getElementById('configModal').classList.remove('visible'); }
+        function selectProvider(p) { selectedProvider = p; document.querySelectorAll('.provider-option').forEach(el => el.classList.remove('selected')); document.querySelector('.provider-option[data-provider="'+p+'"]').classList.add('selected'); document.getElementById('apiHelp').innerHTML = providers[p].help; }
+        function saveConfig() { const k = document.getElementById('apiKey').value.trim(); if (!selectedProvider || !k) return; localStorage.setItem('cv-oral-provider', selectedProvider); localStorage.setItem('cv-oral-key-' + selectedProvider, k); document.getElementById('configBtn').classList.add('configured'); closeConfig(); showSuccess(t('configSaved')); }
+        function selectType(type) { selectedType = type; document.querySelectorAll('.type-chip').forEach(el => el.classList.remove('selected')); document.querySelector('.type-chip[data-type="'+type+'"]').classList.add('selected'); }
+        function selectStyle(style) { selectedStyle = style; document.querySelectorAll('.style-option').forEach(el => el.classList.remove('selected')); document.querySelector('.style-option[data-style="'+style+'"]').classList.add('selected'); }
+        function initSpeechRecognition() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; recognition = new SR(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = selectedSpeechLang.startsWith('fr-') ? 'fr-FR' : selectedSpeechLang; recognition.onresult = (e) => { let interim = '', final = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const txt = e.results[i][0].transcript; if (e.results[i].isFinal) final += txt + ' '; else interim += txt; } if (final) transcriptionText += final; updateTranscription(transcriptionText + interim); }; recognition.onerror = () => stopRecording(); recognition.onend = () => { if (isRecording) recognition.start(); }; }
+        function toggleRecording() { isRecording ? stopRecording() : startRecording(); }
+        function startRecording() { if (!recognition) initSpeechRecognition(); recognition.lang = selectedSpeechLang.startsWith('fr-') ? 'fr-FR' : selectedSpeechLang; try { recognition.start(); isRecording = true; document.getElementById('micButton').classList.add('recording'); document.getElementById('micButton').innerHTML = '&#9209;'; document.getElementById('micStatus').textContent = t('micRecording'); document.getElementById('micStatus').classList.add('recording'); } catch(e) {} }
+        function stopRecording() { if (recognition) recognition.stop(); isRecording = false; document.getElementById('micButton').classList.remove('recording'); document.getElementById('micButton').innerHTML = '&#127908;'; document.getElementById('micStatus').textContent = t('micReady'); document.getElementById('micStatus').classList.remove('recording'); }
+        function updateTranscription(text) { const box = document.getElementById('transcription'); const btn = document.getElementById('generateBtn'); if (text.trim()) { box.textContent = text; box.classList.remove('empty'); btn.disabled = false; } else { box.textContent = t('transcriptionPlaceholder'); box.classList.add('empty'); btn.disabled = true; } }
+        function clearTranscription() { transcriptionText = ''; updateTranscription(''); }
+
+        async function generateCV() {
+            const key = localStorage.getItem('cv-oral-key-' + selectedProvider);
+            if (!selectedProvider || !key) { showError(t('errorNoProvider')); openConfig(); return; }
+            if (!transcriptionText.trim()) { showError(t('errorNoText')); return; }
+            document.getElementById('loading').classList.add('visible');
+            document.getElementById('cvResult').classList.remove('visible');
+            const systemPrompt = `Tu es un expert en création de CV professionnels pour personnes allophones ou en difficulté avec l'écrit français.
+MISSION : Transformer un récit oral en CV structuré professionnel EN FRANÇAIS.
+${typePrompts[selectedType]}
+FILTRAGE OBLIGATOIRE (Code du travail) - NE JAMAIS INCLURE : Religion, origine ethnique, situation familiale détaillée, opinions politiques, état de santé, orientation sexuelle.
+INSTRUCTIONS : Comprends le récit même avec mélange de langues, extrais toutes infos professionnelles, corrige erreurs de transcription, valorise expériences informelles, mets [À compléter] si info manquante.
+RÉPONDS UNIQUEMENT avec un objet JSON valide :
+{"nom":"Prénom NOM","titre":"Poste recherché","email":"","telephone":"","ville":"","profil":"résumé","experiences":[{"poste":"","entreprise":"","lieu":"","dates":"","missions":""}],"formations":[{"diplome":"","etablissement":"","dates":""}],"competences":[""],"langues":[{"langue":"","niveau":""}],"interets":[""]}`;
+            try {
+                let response;
+                if (selectedProvider === 'groq') response = await callGroq(key, systemPrompt, transcriptionText);
+                else if (selectedProvider === 'gemini') response = await callGemini(key, systemPrompt, transcriptionText);
+                else response = await callClaude(key, systemPrompt, transcriptionText);
+                let cvData; try { cvData = JSON.parse(response.trim().replace(/```json?\n?/g, '').replace(/```/g, '')); } catch (e) { throw new Error('Erreur format. Réessayez.'); }
+                renderCV(cvData);
+                document.getElementById('cvResult').classList.add('visible');
+                showSuccess(t('cvGenerated'));
+                setTimeout(() => document.getElementById('cvResult').scrollIntoView({ behavior: 'smooth' }), 100);
+            } catch (e) { showError(e.message); } finally { document.getElementById('loading').classList.remove('visible'); }
+        }
+
+        async function callGroq(key, system, user) { const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.2, max_tokens: 2500 }) }); if (!r.ok) throw new Error((await r.json()).error?.message || 'Erreur Groq'); return (await r.json()).choices[0].message.content; }
+        async function callGemini(key, system, user) { const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: system + '\n\nRécit:\n' + user }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2500 } }) }); if (!r.ok) throw new Error((await r.json()).error?.message || 'Erreur Gemini'); return (await r.json()).candidates[0].content.parts[0].text; }
+        async function callClaude(key, system, user) { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 2500, system, messages: [{ role: 'user', content: user }] }) }); if (!r.ok) throw new Error((await r.json()).error?.message || 'Erreur Claude'); return (await r.json()).content[0].text; }
+
+        function renderCV(d) { const p = document.getElementById('cvPreview'); if (selectedStyle === 'moderne') p.innerHTML = renderModerne(d); else if (selectedStyle === 'classique') p.innerHTML = renderClassique(d); else if (selectedStyle === 'creatif') p.innerHTML = renderCreatif(d); else p.innerHTML = renderMinimal(d); }
+        function renderModerne(d) { return '<div class="cv-moderne"><div class="sidebar"><h1>'+(d.nom||'')+'</h1><div class="titre">'+(d.titre||'')+'</div><h3>Contact</h3><p>'+(d.email||'')+'</p><p>'+(d.telephone||'')+'</p><p>'+(d.ville||'')+'</p><h3>Langues</h3><ul>'+(d.langues||[]).map(l=>'<li>'+l.langue+': '+l.niveau+'</li>').join('')+'</ul>'+(d.interets?.length?'<h3>Intérêts</h3><ul>'+d.interets.map(i=>'<li>'+i+'</li>').join('')+'</ul>':'')+'</div><div class="main">'+(d.profil?'<h2>Profil</h2><p>'+d.profil+'</p>':'')+'<h2>Expériences</h2>'+(d.experiences||[]).map(e=>'<div class="experience"><h4>'+e.poste+'</h4><div class="meta">'+e.entreprise+' • '+e.lieu+' • '+e.dates+'</div><p>'+e.missions+'</p></div>').join('')+'<h2>Formation</h2>'+(d.formations||[]).map(f=>'<div class="experience"><h4>'+f.diplome+'</h4><div class="meta">'+f.etablissement+' • '+f.dates+'</div></div>').join('')+'<h2>Compétences</h2><div class="skills-grid">'+(d.competences||[]).map(c=>'<span class="skill-tag">'+c+'</span>').join('')+'</div></div></div>'; }
+        function renderClassique(d) { return '<div class="cv-classique"><header><h1>'+(d.nom||'')+'</h1><div class="titre">'+(d.titre||'')+'</div><div class="contact">'+(d.email||'')+' • '+(d.telephone||'')+' • '+(d.ville||'')+'</div></header>'+(d.profil?'<h2>Profil</h2><p>'+d.profil+'</p>':'')+'<h2>Expérience professionnelle</h2>'+(d.experiences||[]).map(e=>'<div class="experience"><h4>'+e.poste+'</h4><div class="meta">'+e.entreprise+', '+e.lieu+' — '+e.dates+'</div><p>'+e.missions+'</p></div>').join('')+'<h2>Formation</h2>'+(d.formations||[]).map(f=>'<div class="experience"><h4>'+f.diplome+'</h4><div class="meta">'+f.etablissement+' — '+f.dates+'</div></div>').join('')+'<h2>Compétences</h2><p>'+(d.competences||[]).join(' • ')+'</p><h2>Langues</h2><p>'+(d.langues||[]).map(l=>l.langue+' ('+l.niveau+')').join(' • ')+'</p></div>'; }
+        function renderCreatif(d) { return '<div class="cv-creatif"><div class="inner"><header><h1>'+(d.nom||'')+'</h1><div class="titre">'+(d.titre||'')+'</div><div class="contact"><span>'+(d.email||'')+'</span><span>'+(d.telephone||'')+'</span><span>'+(d.ville||'')+'</span></div></header>'+(d.profil?'<h2>À propos</h2><p>'+d.profil+'</p>':'')+'<h2>Parcours</h2>'+(d.experiences||[]).map(e=>'<div class="experience"><h4>'+e.poste+'</h4><div class="meta">'+e.entreprise+' • '+e.dates+'</div><p>'+e.missions+'</p></div>').join('')+'<h2>Formation</h2>'+(d.formations||[]).map(f=>'<div class="experience"><h4>'+f.diplome+'</h4><div class="meta">'+f.etablissement+' • '+f.dates+'</div></div>').join('')+'<h2>Talents</h2><div class="skills-grid">'+(d.competences||[]).map(c=>'<span class="skill-tag">'+c+'</span>').join('')+'</div><h2>Langues</h2><div class="skills-grid">'+(d.langues||[]).map(l=>'<span class="skill-tag">'+l.langue+' — '+l.niveau+'</span>').join('')+'</div></div></div>'; }
+        function renderMinimal(d) { return '<div class="cv-minimal"><h1>'+(d.nom||'')+'</h1><div class="titre">'+(d.titre||'')+'</div><div class="contact">'+(d.email||'')+' · '+(d.telephone||'')+' · '+(d.ville||'')+'</div>'+(d.profil?'<h2>Profil</h2><p>'+d.profil+'</p>':'')+'<h2>Expérience</h2>'+(d.experiences||[]).map(e=>'<div class="experience"><h4>'+e.poste+'</h4><div class="meta">'+e.entreprise+', '+e.lieu+' — '+e.dates+'</div><p>'+e.missions+'</p></div>').join('')+'<h2>Formation</h2>'+(d.formations||[]).map(f=>'<div class="experience"><h4>'+f.diplome+'</h4><div class="meta">'+f.etablissement+' — '+f.dates+'</div></div>').join('')+'<h2>Compétences</h2><ul class="skills-list">'+(d.competences||[]).map(c=>'<li>'+c+'</li>').join('')+'</ul><h2>Langues</h2><p>'+(d.langues||[]).map(l=>l.langue+' ('+l.niveau+')').join(' · ')+'</p></div>'; }
+
+        function printCV() { window.print(); }
+        function downloadPDF() { const el = document.getElementById('cvPreview'); const name = document.querySelector('.cv-preview h1')?.textContent || 'MonCV'; html2pdf().set({ margin: 0, filename: 'CV_' + name.replace(/\s+/g, '_') + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(el).save(); }
+        function resetApp() { clearTranscription(); document.getElementById('cvResult').classList.remove('visible'); window.scrollTo({top:0,behavior:'smooth'}); }
+        function showError(msg) { const el = document.getElementById('errorMessage'); el.textContent = msg; el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 4000); }
+        function showSuccess(msg) { const el = document.getElementById('successMessage'); el.textContent = msg; el.classList.add('visible'); setTimeout(() => el.classList.remove('visible'), 3000); }
+        document.getElementById('configModal').addEventListener('click', (e) => { if (e.target.id === 'configModal') closeConfig(); });
+    </script>
+</body>
+</html>
